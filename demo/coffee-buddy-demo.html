@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coffee Buddy — App Demo Video (with Voice &amp; Features)</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #efede6;
+      --surface: #faf9f5;
+      --border: #ddd9ce;
+      --ink: #1f1e1d;
+      --muted: #6f6e67;
+      --accent: #c96442;
+      --accent-hover: #b5573a;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .header p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .format-group {
+      display: inline-flex;
+      background: #e5e2d8;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .format-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .format-btn.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(31, 30, 29, 0.12);
+    }
+
+    .stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 18px 48px rgba(31, 30, 29, 0.14), 0 0 0 1px rgba(31, 30, 29, 0.06);
+    }
+
+    canvas.vertical {
+      max-height: 70vh;
+      width: auto;
+    }
+
+    .controls {
+      width: 100%;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 16px rgba(31, 30, 29, 0.05);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #f0eee6;
+      border-color: #cac5b8;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .scrubber-wrap {
+      flex: 1;
+      min-width: 160px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .time {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 72px;
+      text-align: right;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 16px;
+      text-align: center;
+    }
+
+    .btn:focus-visible,
+    .format-btn:focus-visible,
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div>
+        <h1>Coffee Buddy — App Demo</h1>
+        <p>Showcases Project Buddy, Talk It Out, Fix My Paper, Manage My Time &amp; voiceover</p>
+      </div>
+      <div class="format-group" role="group" aria-label="Video aspect ratio">
+        <button id="fmtLandscape" class="format-btn active" type="button">16:9 Landscape</button>
+        <button id="fmtVertical" class="format-btn" type="button">9:16 Vertical</button>
+      </div>
+    </header>
+
+    <div class="stage">
+      <canvas id="demoCanvas" width="1280" height="720" aria-label="Coffee Buddy animated demo preview"></canvas>
+    </div>
+
+    <section class="controls" aria-label="Playback and export controls">
+      <button id="playBtn" class="btn" type="button">Play with Voice</button>
+      <button id="replayBtn" class="btn" type="button">Replay</button>
+      <button id="muteBtn" class="btn" type="button" aria-pressed="false">Sound: On</button>
+      <div class="scrubber-wrap">
+        <input id="scrubber" type="range" min="0" max="39" step="0.02" value="0" aria-label="Timeline position" />
+        <span id="timeLabel" class="time">0:00 / 0:39</span>
+      </div>
+      <button id="exportBtn" class="btn btn-primary" type="button">Download .webm Video</button>
+    </section>
+
+    <p id="statusText" class="status" role="status" aria-live="polite">Click "Play with Voice" to preview with audio, or "Download .webm Video" to export with voiceover baked in.</p>
+  </main>
+
+  <script src="voice-data.js"></script>
+  <script>
+    const DURATION = 39.0;
+
+    const COLORS = {
+      bg: '#faf9f5',
+      sidebar: '#f5f4ee',
+      border: '#e6e3da',
+      composerBorder: '#e3e0d5',
+      bubble: '#f0eee6',
+      activeItem: '#e8e5da',
+      ink: '#1f1e1d',
+      inkSoft: '#3d3d3a',
+      muted: '#87867f',
+      placeholder: '#9c9a92',
+      accent: '#c96442',
+      accentSoft: '#fdf6f3',
+      accentBorder: '#e4c4b7',
+      white: '#ffffff',
+    };
+
+    const SERIF = "'Source Serif 4', 'Iowan Old Style', Georgia, serif";
+    const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif";
+
+    const FEATURE_CARDS = [
+      { id: 'project', title: 'Project Buddy', desc: 'Ideas, steps & code help' },
+      { id: 'talk', title: 'Talk It Out', desc: 'Vent or work through a problem' },
+      { id: 'paper', title: 'Fix My Paper', desc: 'Proofread, clarify & polish drafts' },
+      { id: 'time', title: 'Manage My Time', desc: 'Prioritize tasks & plan your day' },
+    ];
+
+    const SCRIPT = {
+      user1: 'me and my team finishes late because we doesnt have plan',
+      bot1: 'Try this instead: "My team and I finished the project late because we did not have a plan."\n• Fixed subject–verb agreement, tense, and flow.',
+      user2: 'Now plan my night — 2 hrs left + low-acid drink',
+      bot2: 'Easy plan:\n• 45 min: finish your draft\n• 10 min: stretch & break\n• 35 min: final review\nDrink: Iced Oat Milk Cold Brew — low acid, smooth focus.',
+    };
+
+    // Timeline synced precisely with trimmed voice clips in demo/voice-data.js
+    const T = {
+      introVoice: 0.2,
+      introEnd: 3.1,
+      appEnterEnd: 3.65,
+      featuresVoice: 3.8,
+      hlProject: [3.85, 5.2],
+      hlTalk: [5.2, 6.45],
+      hlPaper: [6.45, 7.65],
+      hlTime: [7.65, 8.95],
+      selectPaper: 9.1,
+      u1TypeStart: 9.75,
+      u1TypeEnd: 11.4,
+      u1Send: 11.65,
+      t1ThinkStart: 11.8,
+      t1ThinkEnd: 13.55,
+      b1Voice: 13.55,
+      b1TypeStart: 13.55,
+      b1TypeEnd: 19.35,
+      u2Voice: 20.75,
+      u2TypeStart: 20.75,
+      u2TypeEnd: 24.55,
+      u2Send: 24.95,
+      t2ThinkStart: 25.1,
+      t2ThinkEnd: 26.8,
+      b2Voice: 26.8,
+      b2TypeStart: 26.8,
+      b2TypeEnd: 33.1,
+      outroStart: 34.35,
+      outroVoice: 34.55,
+    };
+
+    const AUDIO_CUES = [
+      { id: 'intro', at: T.introVoice },
+      { id: 'features', at: T.featuresVoice },
+      { id: 'paper', at: T.b1Voice },
+      { id: 'time', at: T.u2Voice },
+      { id: 'plan', at: T.b2Voice },
+      { id: 'outro', at: T.outroVoice },
+    ];
+
+    const CHIME_CUES = [T.selectPaper, T.u1Send, T.u2Send];
+
+    const canvas = document.getElementById('demoCanvas');
+    const ctx = canvas.getContext('2d');
+    const playBtn = document.getElementById('playBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const scrubber = document.getElementById('scrubber');
+    const timeLabel = document.getElementById('timeLabel');
+    const exportBtn = document.getElementById('exportBtn');
+    const statusText = document.getElementById('statusText');
+    const fmtLandscape = document.getElementById('fmtLandscape');
+    const fmtVertical = document.getElementById('fmtVertical');
+
+    // Web Audio engine (works offline via file:// and records cleanly into MediaRecorder)
+    let audioCtx = null;
+    let masterGain = null;
+    let recordDest = null;
+    const decodedBuffers = {};
+    let audioReadyPromise = null;
+    let activeSources = [];
+    let isMuted = false;
+
+    const triggeredVoice = new Set();
+    const triggeredChime = new Set();
+
+    function base64ToArrayBuffer(b64) {
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = isMuted ? 0 : 1;
+        masterGain.connect(audioCtx.destination);
+        recordDest = audioCtx.createMediaStreamDestination();
+        masterGain.connect(recordDest);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!audioReadyPromise) {
+        const voiceMap = window.COFFEE_BUDDY_VOICE || {};
+        audioReadyPromise = Promise.all(
+          Object.entries(voiceMap).map(async ([name, entry]) => {
+            try {
+              const buf = base64ToArrayBuffer(entry.base64);
+              decodedBuffers[name] = await audioCtx.decodeAudioData(buf);
+            } catch (err) {
+              console.warn('Could not decode clip:', name, err);
+            }
+          })
+        );
+      }
+      return audioReadyPromise;
+    }
+
+    function stopAllAudio() {
+      for (const src of activeSources) {
+        try { src.stop(); } catch {}
+      }
+      activeSources = [];
+    }
+
+    function resetCuesForTime(t) {
+      triggeredVoice.clear();
+      triggeredChime.clear();
+      for (const cue of AUDIO_CUES) {
+        if (cue.at < t - 0.05) triggeredVoice.add(cue.id);
+      }
+      for (const at of CHIME_CUES) {
+        if (at < t - 0.05) triggeredChime.add(at);
+      }
+    }
+
+    function playVoiceClip(name) {
+      if (!audioCtx || !masterGain) return;
+      const buf = decodedBuffers[name];
+      if (!buf) return;
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(masterGain);
+      src.start();
+      activeSources.push(src);
+      src.onended = () => {
+        activeSources = activeSources.filter((s) => s !== src);
+      };
+    }
+
+    function playSoftChime(soft = false) {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(soft ? 440 : 520, now);
+      osc.frequency.exponentialRampToValueAtTime(soft ? 580 : 760, now + 0.085);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(soft ? 0.035 : 0.055, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    }
+
+    function checkAudioCues(t) {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      for (const cue of AUDIO_CUES) {
+        if (!triggeredVoice.has(cue.id) && t >= cue.at && t < cue.at + 0.4) {
+          triggeredVoice.add(cue.id);
+          playVoiceClip(cue.id);
+        }
+      }
+      for (const at of CHIME_CUES) {
+        if (!triggeredChime.has(at) && t >= at && t < at + 0.25) {
+          triggeredChime.add(at);
+          playSoftChime(at === T.selectPaper);
+        }
+      }
+    }
+
+    let isVertical = false;
+    let currentTime = 0;
+    let isPlaying = false;
+    let isExporting = false;
+    let hasStartedOnce = false;
+    let lastFrame = performance.now();
+
+    const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+    const easeInOut = (t) => {
+      const x = clamp(t);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+    const progress = (t, start, end) => clamp((t - start) / (end - start));
+
+    function roundRect(x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function wrapText(text, maxWidth, font) {
+      ctx.font = font;
+      const lines = [];
+      for (const para of text.split('\n')) {
+        if (!para) {
+          lines.push('');
+          continue;
+        }
+        const words = para.split(' ');
+        let line = '';
+        for (const word of words) {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+      }
+      return lines;
+    }
+
+    function drawCoffeeCup(cx, cy, size, color, steamTime = 0, animateSteam = false) {
+      const s = size / 24;
+      ctx.save();
+      ctx.translate(cx - size / 2, cy - size / 2);
+      ctx.scale(s, s);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.9;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(4, 10);
+      ctx.lineTo(17, 10);
+      ctx.lineTo(17, 14);
+      ctx.arc(11, 14, 6, 0, Math.PI / 2, false);
+      ctx.lineTo(10, 20);
+      ctx.arc(10, 14, 6, Math.PI / 2, Math.PI, false);
+      ctx.closePath();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(17, 11);
+      ctx.lineTo(18.5, 11);
+      ctx.arc(18.5, 13.5, 2.5, -Math.PI / 2, Math.PI / 2, false);
+      ctx.lineTo(16.6, 16);
+      ctx.stroke();
+
+      const drawSteam = (xPos, phase) => {
+        const wave = animateSteam ? Math.sin(steamTime * 3.5 + phase) : 0;
+        const dy = animateSteam ? (wave * -0.9 - 0.8) : 0;
+        const alpha = animateSteam ? lerp(0.35, 1, (wave + 1) / 2) : 1;
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+        ctx.beginPath();
+        ctx.moveTo(xPos, 6 + dy);
+        ctx.lineTo(xPos, 3 + dy);
+        ctx.stroke();
+        ctx.restore();
+      };
+      drawSteam(8, 0);
+      drawSteam(12, 1.3);
+      ctx.restore();
+    }
+
+    function drawFeatureIcon(id, cx, cy, size, color) {
+      const s = size / 24;
+      ctx.save();
+      ctx.translate(cx - size / 2, cy - size / 2);
+      ctx.scale(s, s);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.9;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (id === 'project') {
+        ctx.beginPath();
+        ctx.arc(12, 9.5, 5.5, Math.PI * 0.78, Math.PI * 0.22, false);
+        ctx.lineTo(14.5, 16.5);
+        ctx.lineTo(9.5, 16.5);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(9.5, 19.5);
+        ctx.lineTo(14.5, 19.5);
+        ctx.moveTo(10.8, 22);
+        ctx.lineTo(13.2, 22);
+        ctx.stroke();
+      } else if (id === 'talk') {
+        ctx.beginPath();
+        ctx.moveTo(4, 6);
+        ctx.lineTo(20, 6);
+        ctx.lineTo(20, 16);
+        ctx.lineTo(9, 16);
+        ctx.lineTo(4, 20);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (id === 'paper') {
+        ctx.beginPath();
+        ctx.moveTo(6, 3);
+        ctx.lineTo(14, 3);
+        ctx.lineTo(19, 8);
+        ctx.lineTo(19, 21);
+        ctx.lineTo(6, 21);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(14, 3);
+        ctx.lineTo(14, 8);
+        ctx.lineTo(19, 8);
+        ctx.moveTo(9, 13);
+        ctx.lineTo(16, 13);
+        ctx.moveTo(9, 17);
+        ctx.lineTo(14, 17);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(12, 12, 8.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(12, 7);
+        ctx.lineTo(12, 12);
+        ctx.lineTo(15.5, 14.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawWarmBackdrop(w, h) {
+      ctx.fillStyle = COLORS.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const g1 = ctx.createRadialGradient(w * 0.22, h * 0.18, 20, w * 0.22, h * 0.18, Math.max(w, h) * 0.55);
+      g1.addColorStop(0, 'rgba(201, 100, 66, 0.11)');
+      g1.addColorStop(1, 'rgba(201, 100, 66, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, w, h);
+
+      const g2 = ctx.createRadialGradient(w * 0.82, h * 0.84, 20, w * 0.82, h * 0.84, Math.max(w, h) * 0.5);
+      g2.addColorStop(0, 'rgba(218, 178, 146, 0.15)');
+      g2.addColorStop(1, 'rgba(218, 178, 146, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function drawIntroCard(w, h, t, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      drawWarmBackdrop(w, h);
+
+      const enter = easeOut(progress(t, 0, 0.9));
+      const lift = lerp(18, 0, enter);
+      const scale = isVertical ? 1.05 : 1;
+
+      drawCoffeeCup(w / 2, h / 2 - 58 * scale + lift, 58 * scale, COLORS.accent, t, true);
+
+      ctx.fillStyle = COLORS.inkSoft;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `500 ${isVertical ? 58 : 66}px ${SERIF}`;
+      ctx.fillText('Coffee Buddy', w / 2, h / 2 + 12 * scale + lift);
+
+      ctx.fillStyle = COLORS.muted;
+      ctx.font = `400 ${isVertical ? 22 : 21}px ${SANS}`;
+      ctx.fillText('Your everyday AI friend & helper', w / 2, h / 2 + 64 * scale + lift);
+
+      ctx.restore();
+    }
+
+    function drawOutroCard(w, h, t, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      drawWarmBackdrop(w, h);
+
+      const enter = easeOut(progress(t, T.outroStart, T.outroStart + 0.7));
+      const lift = lerp(14, 0, enter);
+
+      drawCoffeeCup(w / 2, h / 2 - 58 + lift, 54, COLORS.accent, t, true);
+
+      ctx.fillStyle = COLORS.inkSoft;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `500 ${isVertical ? 52 : 58}px ${SERIF}`;
+      ctx.fillText('Coffee Buddy', w / 2, h / 2 + 8 + lift);
+
+      ctx.fillStyle = COLORS.muted;
+      ctx.font = `400 ${isVertical ? 20 : 19}px ${SANS}`;
+      ctx.fillText('Projects  ·  Talk  ·  Papers  ·  Time  ·  Coffee', w / 2, h / 2 + 58 + lift);
+
+      ctx.restore();
+    }
+
+    function drawThinkingRow(x, y, t, appear) {
+      ctx.save();
+      ctx.globalAlpha = appear;
+      const offsetY = lerp(8, 0, appear);
+      const cy = y + 14 + offsetY;
+
+      drawCoffeeCup(x + 12, cy, 23, COLORS.accent, t, true);
+
+      const textX = x + 32;
+      const label = 'Thinking';
+      const font = `400 ${isVertical ? 23 : 20}px ${SERIF}`;
+      ctx.font = font;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const tw = ctx.measureText(label).width;
+
+      const shimmerCycle = ((t * 0.75) % 1);
+      const gradStart = textX - tw * 0.9 + shimmerCycle * tw * 2.8;
+      const grad = ctx.createLinearGradient(gradStart, 0, gradStart + tw * 0.95, 0);
+      grad.addColorStop(0, COLORS.muted);
+      grad.addColorStop(0.5, COLORS.accent);
+      grad.addColorStop(1, COLORS.muted);
+      ctx.fillStyle = grad;
+      ctx.fillText(label, textX, cy + 1);
+
+      const dotBaseX = textX + tw + 11;
+      for (let i = 0; i < 3; i++) {
+        const phase = (t * 4.2 - i * 0.55);
+        const pulse = (Math.sin(phase) + 1) / 2;
+        const dy = -pulse * 3;
+        ctx.fillStyle = COLORS.accent;
+        ctx.globalAlpha = appear * lerp(0.28, 0.95, pulse);
+        ctx.beginPath();
+        ctx.arc(dotBaseX + i * 9, cy + 3 + dy, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawAppWindow(w, h, t, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      ctx.fillStyle = '#ece9e0';
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = isVertical ? 20 : 30;
+      const enter = easeOut(progress(t, T.introEnd - 0.1, T.appEnterEnd));
+      const scale = lerp(0.965, 1, enter);
+
+      const winW = w - pad * 2;
+      const winH = h - pad * 2;
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(scale, scale);
+      ctx.translate(-winW / 2, -winH / 2);
+
+      ctx.shadowColor = 'rgba(31, 30, 29, 0.12)';
+      ctx.shadowBlur = 32;
+      ctx.shadowOffsetY = 12;
+      roundRect(0, 0, winW, winH, 20);
+      ctx.fillStyle = COLORS.bg;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      roundRect(0, 0, winW, winH, 20);
+      ctx.clip();
+
+      const hasSidebar = !isVertical;
+      const sideW = hasSidebar ? 242 : 0;
+
+      if (hasSidebar) {
+        ctx.fillStyle = COLORS.sidebar;
+        ctx.fillRect(0, 0, sideW, winH);
+        ctx.strokeStyle = COLORS.border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(sideW, 0);
+        ctx.lineTo(sideW, winH);
+        ctx.stroke();
+
+        ctx.fillStyle = COLORS.ink;
+        ctx.font = `600 20px ${SERIF}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Coffee Buddy', 20, 34);
+
+        ctx.beginPath();
+        ctx.arc(30, 82, 12, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS.accent;
+        ctx.fill();
+        ctx.fillStyle = COLORS.white;
+        ctx.font = `500 18px ${SANS}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('+', 30, 81.5);
+
+        ctx.fillStyle = COLORS.ink;
+        ctx.font = `400 15px ${SANS}`;
+        ctx.textAlign = 'left';
+        ctx.fillText('New chat', 52, 82);
+
+        ctx.fillStyle = COLORS.muted;
+        ctx.font = `500 12px ${SANS}`;
+        ctx.fillText('Recents', 20, 126);
+
+        const chatTitle = t >= T.u1Send ? 'me and my team finishes late…' : 'New chat';
+        roundRect(10, 138, sideW - 20, 34, 8);
+        ctx.fillStyle = COLORS.activeItem;
+        ctx.fill();
+        ctx.fillStyle = COLORS.ink;
+        ctx.font = `400 13px ${SANS}`;
+        ctx.fillText(chatTitle, 18, 155);
+      }
+
+      const mainX = sideW;
+      const mainW = winW - sideW;
+      const colW = isVertical ? mainW - 52 : Math.min(736, mainW - 84);
+      const colX = mainX + (mainW - colW) / 2;
+
+      const isWelcome = t < T.u1Send;
+
+      // Top bar
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      if (!isWelcome) {
+        const titleAlpha = easeOut(progress(t, T.u1Send, T.u1Send + 0.3));
+        ctx.save();
+        ctx.globalAlpha *= titleAlpha;
+        ctx.fillStyle = COLORS.inkSoft;
+        ctx.font = `500 ${isVertical ? 16 : 14.5}px ${SANS}`;
+        const labelText = 'me and my team finishes late…';
+        ctx.fillText(labelText, mainX + 24, 34);
+        const lw = ctx.measureText(labelText).width;
+
+        // Mode badge pill in top bar
+        const pillX = mainX + 36 + lw;
+        const badgeLabel = t >= T.u2Send ? 'Manage My Time' : 'Fix My Paper';
+        ctx.font = `500 12px ${SANS}`;
+        const bw = ctx.measureText(badgeLabel).width + 20;
+        roundRect(pillX, 22, bw, 24, 12);
+        ctx.fillStyle = COLORS.bubble;
+        ctx.fill();
+        ctx.strokeStyle = '#e3ddd0';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#6e4537';
+        ctx.fillText(badgeLabel, pillX + 10, 34.5);
+        ctx.restore();
+      } else if (isVertical) {
+        ctx.fillStyle = COLORS.inkSoft;
+        ctx.font = `500 17px ${SANS}`;
+        ctx.fillText('Coffee Buddy', mainX + 24, 34);
+      }
+
+      if (isVertical) {
+        ctx.strokeStyle = COLORS.border;
+        ctx.beginPath();
+        ctx.moveTo(0, 62);
+        ctx.lineTo(winW, 62);
+        ctx.stroke();
+      }
+
+      // Composer dimensions
+      const compH = isVertical ? 120 : 108;
+      const compYWelcome = isVertical ? winH * 0.34 : winH * 0.36;
+      const compYChat = winH - compH - (isVertical ? 34 : 28);
+      const compY = isWelcome ? compYWelcome : compYChat;
+
+      if (isWelcome) {
+        const fadeOut = 1 - easeInOut(progress(t, T.u1Send - 0.14, T.u1Send));
+        ctx.save();
+        ctx.globalAlpha *= fadeOut;
+
+        // Welcome headline above composer
+        const wy = compYWelcome - (isVertical ? 96 : 86);
+        drawCoffeeCup(mainX + mainW / 2 - (isVertical ? 128 : 146), wy, isVertical ? 38 : 42, COLORS.accent, t, true);
+        ctx.fillStyle = COLORS.inkSoft;
+        ctx.font = `400 ${isVertical ? 42 : 46}px ${SERIF}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('Hello, friend', mainX + mainW / 2 + 22, wy + 2);
+
+        ctx.fillStyle = COLORS.muted;
+        ctx.font = `400 ${isVertical ? 17 : 16.5}px ${SANS}`;
+        ctx.fillText('Projects, papers, time management, or just talking things through.', mainX + mainW / 2, wy + 46);
+
+        // 2x2 feature cards grid (1 col in vertical)
+        const gridTop = compYWelcome + compH + (isVertical ? 28 : 22);
+        const cardGap = isVertical ? 12 : 14;
+        const cols = isVertical ? 1 : 2;
+        const cardW = cols === 1 ? colW : (colW - cardGap) / 2;
+        const cardH = isVertical ? 76 : 74;
+
+        const highlightFor = (id) => {
+          if (id === 'project' && t >= T.hlProject[0] && t < T.hlProject[1]) return 1;
+          if (id === 'talk' && t >= T.hlTalk[0] && t < T.hlTalk[1]) return 1;
+          if (id === 'paper' && ((t >= T.hlPaper[0] && t < T.hlPaper[1]) || t >= T.selectPaper)) return 1;
+          if (id === 'time' && t >= T.hlTime[0] && t < T.hlTime[1]) return 1;
+          return 0;
+        };
+
+        FEATURE_CARDS.forEach((card, i) => {
+          const r = cols === 1 ? i : Math.floor(i / 2);
+          const c = cols === 1 ? 0 : i % 2;
+          const cx = colX + c * (cardW + cardGap);
+          const cy = gridTop + r * (cardH + cardGap);
+          const isHL = highlightFor(card.id) > 0;
+          const cardAppear = easeOut(progress(t, T.introEnd + 0.1 + i * 0.08, T.appEnterEnd + 0.15 + i * 0.08));
+
+          ctx.save();
+          ctx.globalAlpha *= cardAppear;
+          const lift = isHL ? -2 : 0;
+          roundRect(cx, cy + lift, cardW, cardH, 14);
+          ctx.fillStyle = isHL ? COLORS.accentSoft : 'rgba(255,255,255,0.78)';
+          ctx.fill();
+          ctx.strokeStyle = isHL ? COLORS.accent : '#e4e1d7';
+          ctx.lineWidth = isHL ? 1.8 : 1;
+          ctx.stroke();
+
+          drawFeatureIcon(card.id, cx + 26, cy + lift + 27, 21, COLORS.accent);
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = '#2b2a27';
+          ctx.font = `600 ${isVertical ? 17 : 15}px ${SANS}`;
+          ctx.fillText(card.title, cx + 48, cy + lift + 17);
+
+          ctx.fillStyle = '#7a7972';
+          ctx.font = `400 ${isVertical ? 14 : 13}px ${SANS}`;
+          ctx.fillText(card.desc, cx + 48, cy + lift + 41);
+          ctx.restore();
+        });
+
+        // Coffee & Drinks subtle chip underneath
+        const rowsCount = cols === 1 ? 4 : 2;
+        const chipY = gridTop + rowsCount * (cardH + cardGap) + 12;
+        const chipLabel = 'Need a drink suggestion? Try Coffee & Drinks';
+        ctx.font = `400 ${isVertical ? 14 : 13}px ${SANS}`;
+        const chipW = ctx.measureText(chipLabel).width + 32;
+        const chipX = mainX + (mainW - chipW) / 2;
+        roundRect(chipX, chipY, chipW, 34, 10);
+        ctx.fillStyle = COLORS.bg;
+        ctx.fill();
+        ctx.strokeStyle = '#dedbd0';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#6c6a63';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(chipLabel, mainX + mainW / 2, chipY + 17);
+
+        ctx.restore();
+      } else {
+        // Active chat messages pane clipped above composer
+        ctx.save();
+        const paneTop = isVertical ? 66 : 60;
+        const paneBottom = compY - 14;
+        ctx.beginPath();
+        ctx.rect(mainX, paneTop, mainW, paneBottom - paneTop);
+        ctx.clip();
+
+        const msgGap = isVertical ? 22 : 20;
+        const blocks = [];
+
+        const measureUser = (text, startAt) => {
+          if (t < startAt) return null;
+          const a = easeOut(progress(t, startAt, startAt + 0.28));
+          const font = `400 ${isVertical ? 19 : 16.5}px ${SANS}`;
+          const maxBW = colW * 0.82;
+          const lines = wrapText(text, maxBW - 32, font);
+          ctx.font = font;
+          const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
+          const bw = Math.min(maxBW, widest + 32);
+          const lh = isVertical ? 27 : 24;
+          const bh = lines.length * lh + 18;
+          return { kind: 'user', lines, bw, bh, lh, font, a };
+        };
+
+        const measureBot = (fullText, typeStart, typeEnd) => {
+          if (t < typeStart) return null;
+          const frac = progress(t, typeStart, typeEnd);
+          const count = Math.floor(fullText.length * frac);
+          const shown = fullText.slice(0, count);
+          const isTyping = t < typeEnd;
+          const font = `400 ${isVertical ? 20 : 18}px ${SERIF}`;
+          const lh = isVertical ? 30 : 28;
+          const lines = wrapText(shown, colW - 8, font);
+          const fullLines = wrapText(fullText, colW - 8, font);
+          const bh = Math.max(1, lines.length) * lh;
+          return { kind: 'bot', lines, bh, lh, font, isTyping, fullCount: fullLines.length };
+        };
+
+        const u1 = measureUser(SCRIPT.user1, T.u1Send);
+        if (u1) blocks.push(u1);
+        if (t >= T.t1ThinkStart && t < T.t1ThinkEnd) {
+          const a = easeOut(progress(t, T.t1ThinkStart, T.t1ThinkStart + 0.25)) *
+                    (1 - easeInOut(progress(t, T.t1ThinkEnd - 0.16, T.t1ThinkEnd)));
+          blocks.push({ kind: 'think', bh: 32, a });
+        }
+        const b1 = measureBot(SCRIPT.bot1, T.b1TypeStart, T.b1TypeEnd);
+        if (b1) blocks.push(b1);
+
+        const u2 = measureUser(SCRIPT.user2, T.u2Send);
+        if (u2) blocks.push(u2);
+        if (t >= T.t2ThinkStart && t < T.t2ThinkEnd) {
+          const a = easeOut(progress(t, T.t2ThinkStart, T.t2ThinkStart + 0.25)) *
+                    (1 - easeInOut(progress(t, T.t2ThinkEnd - 0.16, T.t2ThinkEnd)));
+          blocks.push({ kind: 'think', bh: 32, a });
+        }
+        const b2 = measureBot(SCRIPT.bot2, T.b2TypeStart, T.b2TypeEnd);
+        if (b2) blocks.push(b2);
+
+        const totalH = blocks.reduce((acc, b) => acc + b.bh, 0) + Math.max(0, blocks.length - 1) * msgGap;
+        const availableH = paneBottom - paneTop - 24;
+        const scrollShift = Math.max(0, totalH - availableH);
+        let y = paneTop + 14 - scrollShift;
+
+        for (const b of blocks) {
+          if (b.kind === 'user') {
+            const bx = colX + colW - b.bw;
+            const by = y + lerp(10, 0, b.a);
+            ctx.save();
+            ctx.globalAlpha *= b.a;
+            roundRect(bx, by, b.bw, b.bh, 16);
+            ctx.fillStyle = COLORS.bubble;
+            ctx.fill();
+            ctx.fillStyle = COLORS.ink;
+            ctx.font = b.font;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            b.lines.forEach((l, idx) => ctx.fillText(l, bx + 16, by + 10 + idx * b.lh));
+            ctx.restore();
+          } else if (b.kind === 'think') {
+            drawThinkingRow(colX, y, t, b.a);
+          } else {
+            ctx.save();
+            ctx.font = b.font;
+            ctx.fillStyle = COLORS.ink;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            b.lines.forEach((l, idx) => ctx.fillText(l, colX, y + idx * b.lh));
+            if (b.isTyping) {
+              const lastLine = b.lines[b.lines.length - 1] || '';
+              const lastIdx = Math.max(0, b.lines.length - 1);
+              const curX = colX + ctx.measureText(lastLine).width + 3;
+              const curY = y + lastIdx * b.lh + 3;
+              const blink = (Math.sin(t * 7.5) + 1) / 2;
+              ctx.fillStyle = COLORS.accent;
+              ctx.globalAlpha *= lerp(0.25, 0.95, blink);
+              roundRect(curX, curY, 6, b.lh - 9, 3);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+          y += b.bh + msgGap;
+        }
+        ctx.restore();
+      }
+
+      // Composer box
+      let draft = '';
+      if (t >= T.u1TypeStart && t < T.u1Send) {
+        draft = SCRIPT.user1.slice(0, Math.floor(SCRIPT.user1.length * progress(t, T.u1TypeStart, T.u1TypeEnd)));
+      } else if (t >= T.u2TypeStart && t < T.u2Send) {
+        draft = SCRIPT.user2.slice(0, Math.floor(SCRIPT.user2.length * progress(t, T.u2TypeStart, T.u2TypeEnd)));
+      }
+      const isUserTyping = (t >= T.u1TypeStart && t < T.u1Send) || (t >= T.u2TypeStart && t < T.u2Send);
+      const sendActive = draft.length > 0;
+      const sendPress =
+        (t >= T.u1Send - 0.1 && t < T.u1Send + 0.08) ||
+        (t >= T.u2Send - 0.1 && t < T.u2Send + 0.08);
+      const isBusy = (t >= T.t1ThinkStart && t < T.t1ThinkEnd) || (t >= T.t2ThinkStart && t < T.t2ThinkEnd);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(31, 30, 29, 0.06)';
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 5;
+      roundRect(colX, compY, colW, compH, 20);
+      ctx.fillStyle = COLORS.white;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = isUserTyping ? '#cbc7b9' : COLORS.composerBorder;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      const placeholder = t >= T.selectPaper && t < T.u1Send
+        ? 'Paste a paragraph or draft to improve...'
+        : (t >= T.u1Send ? 'Reply to Coffee Buddy...' : 'Ask about a project, paste a paper, plan your day...');
+
+      ctx.font = `400 ${isVertical ? 18 : 16.5}px ${SANS}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = draft ? COLORS.ink : COLORS.placeholder;
+      const draftShown = draft || placeholder;
+      const draftLines = wrapText(draftShown, colW - 44, ctx.font);
+      const displayDraft = draftLines[0] || '';
+      ctx.fillText(displayDraft, colX + 20, compY + 18);
+
+      if (isUserTyping) {
+        const cx = colX + 20 + ctx.measureText(displayDraft).width + 2;
+        if (Math.sin(t * 9) > -0.2) {
+          ctx.fillStyle = COLORS.ink;
+          ctx.fillRect(cx, compY + 18, 1.8, 20);
+        }
+      }
+
+      // Composer footer pill / label
+      const footY = compY + compH - 28;
+      if (t >= T.selectPaper) {
+        const pillText = t >= T.u2TypeStart ? 'Manage My Time  ×' : 'Fix My Paper  ×';
+        ctx.font = `500 12px ${SANS}`;
+        const pw = ctx.measureText(pillText).width + 20;
+        roundRect(colX + 18, footY - 12, pw, 24, 12);
+        ctx.fillStyle = '#fdf3ef';
+        ctx.fill();
+        ctx.strokeStyle = COLORS.accentBorder;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#a74e30';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pillText, colX + 28, footY + 0.5);
+      } else {
+        ctx.fillStyle = COLORS.muted;
+        ctx.font = `400 12.5px ${SANS}`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Coffee Buddy · Gemini', colX + 20, footY);
+      }
+
+      const sb = 34;
+      const sbx = colX + colW - sb - 14;
+      const sby = compY + compH - sb - 11;
+      ctx.save();
+      ctx.translate(sbx + sb / 2, sby + sb / 2);
+      ctx.scale(sendPress ? 0.9 : 1, sendPress ? 0.9 : 1);
+      ctx.globalAlpha *= (sendActive && !isBusy) ? 1 : 0.38;
+      roundRect(-sb / 2, -sb / 2, sb, sb, 10);
+      ctx.fillStyle = COLORS.accent;
+      ctx.fill();
+      ctx.fillStyle = COLORS.white;
+      ctx.font = `600 17px ${SANS}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('↑', 0, -0.5);
+      ctx.restore();
+
+      ctx.restore();
+
+      ctx.fillStyle = COLORS.placeholder;
+      ctx.font = `400 11.5px ${SANS}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('Chats are saved in this browser', mainX + mainW / 2, winH - 12);
+
+      ctx.restore();
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(scale, scale);
+      ctx.translate(-winW / 2, -winH / 2);
+      roundRect(0, 0, winW, winH, 20);
+      ctx.strokeStyle = 'rgba(31, 30, 29, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function render(t) {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (t < T.introEnd) {
+        const out = 1 - easeInOut(progress(t, T.introEnd - 0.45, T.introEnd));
+        if (t >= T.introEnd - 0.45) {
+          drawAppWindow(w, h, t, 1 - out);
+        }
+        drawIntroCard(w, h, t, out);
+      } else if (t < T.outroStart) {
+        drawAppWindow(w, h, t, 1);
+      } else {
+        const outroA = easeInOut(progress(t, T.outroStart, T.outroStart + 0.55));
+        if (outroA < 1) {
+          drawAppWindow(w, h, t, 1);
+        }
+        drawOutroCard(w, h, t, outroA);
+      }
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `0:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateUI() {
+      scrubber.value = currentTime.toFixed(2);
+      timeLabel.textContent = `${fmtTime(currentTime)} / ${fmtTime(DURATION)}`;
+      if (isPlaying) {
+        playBtn.textContent = 'Pause';
+      } else {
+        playBtn.textContent = hasStartedOnce ? 'Play' : 'Play with Voice';
+      }
+      muteBtn.textContent = isMuted ? 'Sound: Off' : 'Sound: On';
+      muteBtn.setAttribute('aria-pressed', String(isMuted));
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+
+      if (isPlaying) {
+        currentTime += dt;
+        checkAudioCues(currentTime);
+        if (currentTime >= DURATION) {
+          stopAllAudio();
+          if (isExporting) {
+            currentTime = DURATION;
+            isPlaying = false;
+          } else {
+            currentTime = 0;
+            resetCuesForTime(0);
+          }
+        }
+        updateUI();
+      }
+
+      render(currentTime);
+      requestAnimationFrame(tick);
+    }
+
+    function setFormat(vertical) {
+      isVertical = vertical;
+      if (vertical) {
+        canvas.width = 720;
+        canvas.height = 1280;
+        canvas.classList.add('vertical');
+      } else {
+        canvas.width = 1280;
+        canvas.height = 720;
+        canvas.classList.remove('vertical');
+      }
+      fmtLandscape.classList.toggle('active', !vertical);
+      fmtVertical.classList.toggle('active', vertical);
+      render(currentTime);
+    }
+
+    playBtn.addEventListener('click', async () => {
+      await ensureAudio();
+      hasStartedOnce = true;
+      if (isPlaying) {
+        isPlaying = false;
+        stopAllAudio();
+      } else {
+        if (currentTime >= DURATION) currentTime = 0;
+        resetCuesForTime(currentTime);
+        isPlaying = true;
+        lastFrame = performance.now();
+        statusText.textContent = 'Playing with voiceover.';
+      }
+      updateUI();
+    });
+
+    replayBtn.addEventListener('click', async () => {
+      await ensureAudio();
+      hasStartedOnce = true;
+      stopAllAudio();
+      currentTime = 0;
+      resetCuesForTime(0);
+      isPlaying = true;
+      lastFrame = performance.now();
+      statusText.textContent = 'Playing from the beginning with voiceover.';
+      updateUI();
+    });
+
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(isMuted ? 0 : 1, audioCtx.currentTime);
+      }
+      updateUI();
+    });
+
+    scrubber.addEventListener('input', () => {
+      stopAllAudio();
+      currentTime = parseFloat(scrubber.value);
+      resetCuesForTime(currentTime);
+      updateUI();
+      render(currentTime);
+    });
+
+    fmtLandscape.addEventListener('click', () => !isExporting && setFormat(false));
+    fmtVertical.addEventListener('click', () => !isExporting && setFormat(true));
+
+    exportBtn.addEventListener('click', async () => {
+      if (isExporting) return;
+      if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+        statusText.textContent = 'Your browser does not support canvas video export. Try Chrome or Edge.';
+        return;
+      }
+
+      statusText.textContent = 'Preparing voiceover audio…';
+      await ensureAudio();
+      hasStartedOnce = true;
+      stopAllAudio();
+
+      const videoStream = canvas.captureStream(30);
+      const tracks = [...videoStream.getVideoTracks()];
+      if (recordDest && recordDest.stream.getAudioTracks().length) {
+        tracks.push(...recordDest.stream.getAudioTracks());
+      }
+      const combined = new MediaStream(tracks);
+
+      const candidates = [
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm',
+      ];
+      const mimeType = candidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      const recorder = new MediaRecorder(
+        combined,
+        mimeType ? { mimeType, videoBitsPerSecond: 6_000_000, audioBitsPerSecond: 128_000 } : undefined
+      );
+      const chunks = [];
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = isVertical ? 'coffee-buddy-demo-9x16.webm' : 'coffee-buddy-demo-16x9.webm';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        isExporting = false;
+        exportBtn.disabled = false;
+        fmtLandscape.disabled = false;
+        fmtVertical.disabled = false;
+        statusText.textContent = 'Saved! Your .webm video with voiceover has been downloaded.';
+        updateUI();
+      };
+
+      isExporting = true;
+      exportBtn.disabled = true;
+      fmtLandscape.disabled = true;
+      fmtVertical.disabled = true;
+      currentTime = 0;
+      resetCuesForTime(0);
+      isPlaying = true;
+      lastFrame = performance.now();
+      updateUI();
+      render(0);
+
+      recorder.start();
+      statusText.textContent = 'Recording 39-second demo with voiceover… keep this tab visible.';
+
+      const watchEnd = setInterval(() => {
+        const pct = Math.min(100, Math.round((currentTime / DURATION) * 100));
+        statusText.textContent = `Recording demo with voice… ${pct}% (keep this tab visible)`;
+        if (currentTime >= DURATION) {
+          clearInterval(watchEnd);
+          setTimeout(() => {
+            if (recorder.state !== 'inactive') recorder.stop();
+          }, 250);
+        }
+      }, 200);
+    });
+
+    updateUI();
+    render(currentTime);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
