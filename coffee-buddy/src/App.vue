@@ -91,10 +91,8 @@ onMounted(() => {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved) {
       const parsed = JSON.parse(saved)
-      if (Array.isArray(parsed) && parsed.length) {
-        sessions.value = parsed
-        activeSessionId.value = parsed[0].id
-        return
+      if (Array.isArray(parsed)) {
+        sessions.value = parsed.filter((s) => Array.isArray(s.messages) && s.messages.length > 0)
       }
     }
   } catch {
@@ -107,7 +105,8 @@ watch(
   sessions,
   (val) => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(val))
+      const nonEmpty = val.filter((s) => Array.isArray(s.messages) && s.messages.length > 0)
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nonEmpty))
     } catch {
       // ignore storage errors
     }
